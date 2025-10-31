@@ -1,0 +1,116 @@
+// HealthMonitorApp.java
+// OOP + Threading Mini Project (SDG 3 – Good Health and Well-Being)
+
+// ---------- Abstract Base Class ----------
+abstract class HealthMetric {
+    protected String name;
+    protected double value;
+
+    public HealthMetric(String name) {
+        this.name = name;
+    }
+
+    public abstract void updateValue(); // To be implemented by subclasses
+
+    public String getName() {
+        return name;
+    }
+
+    public double getValue() {
+        return value;
+    }
+}
+
+// ---------- Subclasses ----------
+class HeartRate extends HealthMetric {
+    public HeartRate() {
+        super("Heart Rate");
+    }
+
+    @Override
+    public void updateValue() {
+        // Simulate heart rate between 60–100 bpm
+        value = 60 + Math.random() * 40;
+    }
+}
+
+class BodyTemperature extends HealthMetric {
+    public BodyTemperature() {
+        super("Body Temperature");
+    }
+
+    @Override
+    public void updateValue() {
+        // Simulate temperature between 36–38 °C
+        value = 36 + Math.random() * 2;
+    }
+}
+
+class StepCount extends HealthMetric {
+    public StepCount() {
+        super("Step Count");
+    }
+
+    @Override
+    public void updateValue() {
+        // Simulate step increase
+        value += (int) (Math.random() * 10);
+    }
+}
+
+// ---------- Thread Class ----------
+class HealthMonitorThread extends Thread {
+    private HealthMetric metric;
+
+    public HealthMonitorThread(HealthMetric metric) {
+        this.metric = metric;
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            metric.updateValue();
+            System.out.printf("%s: %.2f%n", metric.getName(), metric.getValue());
+            try {
+                Thread.sleep(1000); // update every 1 second
+            } catch (InterruptedException e) {
+                System.out.println(metric.getName() + " monitoring stopped.");
+                break;
+            }
+        }
+    }
+}
+
+// ---------- Main Class ----------
+public class HealthMonitorApp {
+    public static void main(String[] args) {
+        System.out.println("=== Health Monitor App (SDG 3: Good Health and Well-Being) ===\n");
+
+        HeartRate hr = new HeartRate();
+        BodyTemperature bt = new BodyTemperature();
+        StepCount sc = new StepCount();
+
+        // Create and start threads
+        Thread t1 = new HealthMonitorThread(hr);
+        Thread t2 = new HealthMonitorThread(bt);
+        Thread t3 = new HealthMonitorThread(sc);
+
+        t1.start();
+        t2.start();
+        t3.start();
+
+        // Run simulation for 10 seconds
+        try {
+            Thread.sleep(10000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        // Stop threads after simulation
+        t1.interrupt();
+        t2.interrupt();
+        t3.interrupt();
+
+        System.out.println("\nSimulation ended. Stay healthy! 🌿");
+    }
+}
